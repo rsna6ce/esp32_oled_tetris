@@ -74,9 +74,9 @@ bool modeB = false;
 bool slowMode = false;
 const unsigned long B_MODE_INTERVAL = 170;
 
-// ミュート関連
-bool mute = false;               // false = 音あり, true = ミュート
-bool menuSelectMute = false;     // false = モード選択中, true = ミュート選択中
+// サウンド関連
+bool sound = true;               // true = 音あり, false = ミュート
+bool menuSelectSound = false;    // false = モード選択中, true = サウンド選択中
 
 // ミノ出現カウント
 int pieceCount[7] = {0};
@@ -373,8 +373,8 @@ void play_melody_thread(void *pvParameters) {
       }
     }
 
-    // ミュート時は強制無音
-    if (mute) {
+    // サウンドOFF時は強制無音
+    if (!sound) {
       currentFreq = 0;
     }
 
@@ -462,12 +462,12 @@ void loop() {
     if (millis() - lastChange > 200) {
       // DOWNキーでメニュー項目切り替え
       if (digitalRead(PIN_DOWN) == LOW) {
-        menuSelectMute = !menuSelectMute;
+        menuSelectSound = !menuSelectSound;
         showLogo();
         lastChange = millis();
       }
 
-      if (!menuSelectMute) {
+      if (!menuSelectSound) {
         // モード選択中
         if (digitalRead(PIN_RIGHT) == LOW) {
           gameMode = (gameMode + 1) % 3;   // A→B→0→A
@@ -480,9 +480,9 @@ void loop() {
           lastChange = millis();
         }
       } else {
-        // ミュート選択中
+        // サウンド選択中
         if (digitalRead(PIN_RIGHT) == LOW || digitalRead(PIN_LEFT) == LOW) {
-          mute = !mute;
+          sound = !sound;
           showLogo();
           lastChange = millis();
         }
@@ -527,17 +527,17 @@ void showLogo() {
 
   // MODE
   u8g2.setCursor(8, 90);
-  u8g2.print(menuSelectMute ? " " : ">");
+  u8g2.print(menuSelectSound ? " " : ">");
   u8g2.print("MODE:");
   if (gameMode == 0)      u8g2.print("A");
   else if (gameMode == 1) u8g2.print("B");
   else                    u8g2.print("0");
 
-  // MUTE
+  // SOUND
   u8g2.setCursor(8, 105);
-  u8g2.print(menuSelectMute ? ">" : " ");
-  u8g2.print("MUTE:");
-  u8g2.print(mute ? "ON" : "OFF");
+  u8g2.print(menuSelectSound ? ">" : " ");
+  u8g2.print("SOUND:");
+  u8g2.print(sound ? "ON" : "OFF");
 
   // Battery
   u8g2.setCursor(8, 120);
