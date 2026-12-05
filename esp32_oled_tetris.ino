@@ -736,11 +736,15 @@ void handleInput() {
   }
 
   static unsigned long lastRotate = 0;
-  if (millis() - lastRotate > 150) {
-    if (digitalRead(PIN_ROTATE) == LOW) {
+  static bool releaseRotate = true;
+  if (digitalRead(PIN_ROTATE) == LOW) {
+    if (millis() - lastRotate > 150 && releaseRotate) {
       tryRotate();
       lastRotate = millis();
+      releaseRotate = false;
     }
+  } else {
+    releaseRotate = true;
   }
 }
 
